@@ -37,7 +37,7 @@ def load_calibration():
                     tuple(data.get("right_roi", DEFAULT_RIGHT_ROI)),
                     data.get("threshold", MOTION_THRESHOLD),
                 )
-        except json.JSONDecodeError, KeyError:
+        except (json.JSONDecodeError, KeyError):
             pass
     return DEFAULT_LEFT_ROI, DEFAULT_RIGHT_ROI, MOTION_THRESHOLD
 
