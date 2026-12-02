@@ -1,6 +1,7 @@
 [project]
 name = "pec-controller"
 version = "0.1.0"
+description = "A webcam-based keyboard controller for games"
 requires-python = ">=3.14"
 dependencies = [
     "numpy>=2.4.2",

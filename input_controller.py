@@ -1,22 +1,23 @@
 """Keyboard input with debouncing."""
 
 import time
-from pynput.keyboard import Controller, Key
 from config import KEY_LEFT, KEY_RIGHT, KEY_UP, DEBOUNCE_TIME, COOLDOWN_TIME
 
 
 class InputController:
-    KEY_MAP = {
-        "left": Key.left,
-        "right": Key.right,
-        "up": Key.up,
-        "down": Key.down,
-        "space": Key.space,
-    }
-
     def __init__(self, enabled=True):
-        self.keyboard = Controller()
-        self.enabled = enabled
+        self.keyboard = None
+        if enabled:
+            from pynput.keyboard import Controller, Key
+
+            self.keyboard = Controller()
+            self.key_map = {
+                KEY_LEFT: Key.left,
+                KEY_RIGHT: Key.right,
+                KEY_UP: Key.up,
+                "down": Key.down,
+                "space": Key.space,
+            }
         self.last_press_time = 0
         self.last_key = None
         self.cooldown_until = 0
@@ -31,8 +32,8 @@ class InputController:
         ):
             return False
 
-        if self.enabled:
-            key = self.KEY_MAP.get(key_name, key_name)
+        if self.keyboard is not None:
+            key = self.key_map.get(key_name, key_name)
             self.keyboard.press(key)
             self.keyboard.release(key)
 

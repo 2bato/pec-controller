@@ -1,66 +1,34 @@
 # Pec Controller
 
-Control games using your pectoral muscles! Works with Crossy Road, Flappy Bird, or any game that uses arrow keys.
+Use a webcam to turn pec flexes into arrow-key presses in a game. OpenCV measures motion in two regions you calibrate, then the app maps each detected flex to a key.
+
+## Quick start
+
+Requires Python 3.14, [uv](https://docs.astral.sh/uv/getting-started/installation/), and a webcam.
+
+~~~sh
+git clone https://github.com/2bato/pec-controller.git
+cd pec-controller
+uv sync --locked
+uv run main.py --calibrate
+~~~
+
+1. Drag a box over each pec and resize the boxes by dragging their corners. Use **+** and **−** to tune sensitivity. Press **S** to save or **Q** to cancel.
+2. Run `uv run main.py --debug` and flex to check the motion bars and predicted keys. Debug mode sends no key presses.
+3. Run `uv run main.py`, then put the game window in focus.
 
 ## Controls
 
-| Flex      | Action       |
-| --------- | ------------ |
-| Left pec  | Move left    |
-| Right pec | Move right   |
-| Both pecs | Move forward |
+| Flex | Key |
+| --- | --- |
+| Left | Left arrow |
+| Right | Right arrow |
+| Both | Up arrow |
 
-## Usage
-
-### 1. Calibrate First
-
-Position the detection boxes over your pecs:
-
-```bash
-python main.py --calibrate
-```
-
-- **Drag boxes** to position them over your pecs
-- **Drag corners** to resize
-- **+/-** to adjust sensitivity threshold
-- **S** to save and exit
-- **Q** to quit without saving
-
-### 2. Test in Debug Mode
-
-Test detection without sending key presses:
-
-```bash
-python main.py --debug
-```
-
-Flex your pecs and watch the motion bars. Adjust calibration if needed.
-
-### 3. Play
-
-```bash
-python main.py
-```
-
-Open your game, then flex to control it!
-
-## Tips
-
-- **Lighting**: Ensure good, consistent lighting on your chest
-- **Camera position**: Point the camera directly at your chest
-- **Clothing**: Works best with a fitted shirt or no shirt
-- **Start with high threshold**: Lower it gradually if detection is too sensitive
+In the camera window, press **C** to recalibrate or **Q** to quit. Calibration is stored locally in the ignored `calibration.json` file.
 
 ## Troubleshooting
 
-**Camera not found?**
-
-```bash
-python main.py --camera 1  # Try a different camera index
-```
-
-**Too sensitive / not sensitive enough?**
-
-- Run calibration mode and adjust the threshold with +/-
-- Higher threshold = less sensitive
-- Lower threshold = more sensitive
+- Try `uv run main.py --camera 1` if the default camera is unavailable. Pass the same index when calibrating.
+- Use steady lighting and keep the camera pointed at your chest. Increase the threshold if incidental motion triggers keys, or lower it if flexes go undetected.
+- On macOS, allow camera access for the terminal. If detection works in debug mode but play mode cannot send keys, check Accessibility permissions for the terminal.

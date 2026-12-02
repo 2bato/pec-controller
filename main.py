@@ -129,33 +129,38 @@ def main():
 
     cap = cv2.VideoCapture(args.camera)
     if not cap.isOpened():
-        print("Error: Could not open camera")
-        sys.exit(1)
-
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-
-    left_roi, right_roi, threshold = load_calibration()
-
-    if args.calibrate:
-        result = Calibrator(left_roi, right_roi, threshold).run(cap)
-        if result:
-            left_roi, right_roi, threshold = result
         cap.release()
-        cv2.destroyAllWindows()
-        return
-
-    detector = PecDetector(left_roi, right_roi, threshold)
-    controller = InputController(enabled=not args.debug)
-
-    last_key = None
-    last_key_time = 0
+        print(
+            f"Could not open camera {args.camera}. Check permissions or try another index with --camera.",
+            file=sys.stderr,
+        )
+        return 1
 
     try:
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
+        left_roi, right_roi, threshold = load_calibration()
+        if args.calibrate:
+            Calibrator(left_roi, right_roi, threshold).run(cap)
+            return 0
+
+        detector = PecDetector(left_roi, right_roi, threshold)
+        try:
+            controller = InputController(enabled=not args.debug)
+        except ImportError as error:
+            print(f"Could not load the keyboard backend: {error}", file=sys.stderr)
+            print("Run with --debug to check detection without sending keys.", file=sys.stderr)
+            return 1
+
+        last_key = None
+        last_key_time = 0
+
         while True:
             ret, frame = cap.read()
             if not ret:
-                break
+                print(f"Could not read a frame from camera {args.camera}.", file=sys.stderr)
+                return 1
 
             frame = cv2.flip(frame, 1)
             left_flex, right_flex, _, _ = detector.process_frame(frame)
@@ -196,6 +201,8 @@ def main():
         cap.release()
         cv2.destroyAllWindows()
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
