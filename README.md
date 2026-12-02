@@ -1,10 +1,10 @@
 # Pec Controller
 
-Use a webcam to turn pec flexes into arrow keys. Left sends **←**, right sends **→**, and both together send **↑**.
+Use a webcam to turn pec flexes into arrow-key presses. Left is **←**, right is **→**, both is **↑**.
 
-## Run locally
+## Run it
 
-Requires Python 3.14, [uv](https://docs.astral.sh/uv/getting-started/installation/), and a webcam.
+Python 3.14, [uv](https://docs.astral.sh/uv/getting-started/installation/), and a webcam.
 
 ```sh
 git clone https://github.com/2bato/pec-controller.git
@@ -13,14 +13,8 @@ uv sync --locked
 uv run main.py --calibrate
 ```
 
-1. Drag and resize a box over each pec. Adjust the threshold with **+** or **−**, then press **S** to save.
-2. Run `uv run main.py --debug`. Check the motion bars and key indicator before enabling input.
-3. Run `uv run main.py` and focus your game window.
+Drag the boxes into place, adjust the threshold with **+** or **−**, then press **S** to save. Run `uv run main.py --debug` to see which keys would fire. Drop `--debug` and focus the game to play. **C** recalibrates and **Q** quits from the camera window.
 
-Press **C** in the camera window to recalibrate or **Q** to quit. Add `--camera 1` to any command to select a different camera.
+OpenCV compares consecutive frames inside the two boxes. Camera shake counts as motion too, so keep the webcam still.
 
-## How it works
-
-[The detector](detector.py) blurs grayscale frames and measures how many pixels changed inside each box. [The keyboard controller](input_controller.py) adds a cooldown between key presses. Debug mode shows which keys would fire and sends none.
-
-Keep the camera still and use steady lighting. Raise the threshold if unrelated movement triggers keys. On macOS, check Camera permissions if the preview fails and Accessibility permissions if debug detects flexes but the game receives no input.
+Use `--camera 1` for another camera. On macOS, check Camera permissions if the preview fails and Accessibility permissions if the keys do nothing.
